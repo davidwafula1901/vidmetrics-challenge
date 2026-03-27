@@ -1,4 +1,4 @@
-import { BarChart3, Settings, Youtube, Sun, Moon, Zap, Clock } from "lucide-react";
+import { BarChart3, Settings2, Youtube, Sun, Moon, Zap, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
 import type { RecentSearch } from "@/lib/recent-searches";
