@@ -1,0 +1,19 @@
+packages:
+  "recharts": "For scatter and bar charts visualization"
+  "framer-motion": "For smooth layout animations, page transitions, and a premium feel"
+  "date-fns": "For formatting video published dates elegantly"
+  "clsx": "For conditional class names"
+  "tailwind-merge": "For safely merging Tailwind utility classes"
+  "@tanstack/react-table": "For the searchable, sortable data table"
+
+images:
+  - path: "artifacts/youtube-dashboard/public/images/empty-state-bg.png"
+    description: "Abstract minimal dark background with subtle glowing gold and charcoal waves, extremely professional SaaS aesthetic, deep contrast"
+    aspect_ratio: "16:9"
+  - path: "artifacts/youtube-dashboard/public/images/logo-icon.png"
+    description: "A minimal, geometric abstract play button logo mark in gold and dark zinc, transparent background, premium saas style"
+    aspect_ratio: "1:1"
+
+notes:
+  - Using generated hooks from @workspace/api-client-react for data fetching.
+  - The API endpoint /api/youtube/channel expects a channelUrl query param.

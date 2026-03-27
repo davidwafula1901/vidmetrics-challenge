@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "YouTube Competitor Analysis Dashboard"
+version = "1.0.0"
+id = "artifacts/youtube-dashboard"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22298
+
+[services.development]
+run = "pnpm --filter @workspace/youtube-dashboard run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/youtube-dashboard", "run", "build" ]
+publicDir = "artifacts/youtube-dashboard/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22298"
+BASE_PATH = "/"

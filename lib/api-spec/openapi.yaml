@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: YouTube Competitor Analysis Dashboard API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: youtube
+    description: YouTube channel analysis operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,46 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /youtube/channel:
+    get:
+      operationId: getChannelAnalysis
+      tags: [youtube]
+      summary: Get channel analysis
+      description: Fetches channel info and last 50 videos with engagement stats
+      parameters:
+        - name: channelUrl
+          in: query
+          required: true
+          schema:
+            type: string
+          description: YouTube channel URL or @handle
+      responses:
+        "200":
+          description: Channel analysis data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChannelAnalysis"
+        "400":
+          description: Invalid channel URL or handle
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Channel not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server or API error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +75,98 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: string
+      required:
+        - error
+
+    VideoStats:
+      type: object
+      properties:
+        videoId:
+          type: string
+        title:
+          type: string
+        publishedAt:
+          type: string
+        viewCount:
+          type: number
+        likeCount:
+          type: number
+        commentCount:
+          type: number
+        engagementRate:
+          type: number
+          description: ((likes + comments) / views) * 100
+        thumbnailUrl:
+          type: string
+      required:
+        - videoId
+        - title
+        - publishedAt
+        - viewCount
+        - likeCount
+        - commentCount
+        - engagementRate
+        - thumbnailUrl
+
+    ChannelInfo:
+      type: object
+      properties:
+        channelId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        subscriberCount:
+          type: number
+        videoCount:
+          type: number
+        viewCount:
+          type: number
+        thumbnailUrl:
+          type: string
+        customUrl:
+          type: string
+      required:
+        - channelId
+        - title
+        - subscriberCount
+        - videoCount
+        - viewCount
+        - thumbnailUrl
+
+    ChannelAnalysis:
+      type: object
+      properties:
+        channel:
+          $ref: "#/components/schemas/ChannelInfo"
+        videos:
+          type: array
+          items:
+            $ref: "#/components/schemas/VideoStats"
+        avgViews:
+          type: number
+        avgEngagementRate:
+          type: number
+        marketPosition:
+          type: string
+          description: "Micro, Rising, Established, or Mega channel tier"
+        viralOutliers:
+          type: array
+          items:
+            $ref: "#/components/schemas/VideoStats"
+          description: Videos performing 2x better than channel median engagement
+      required:
+        - channel
+        - videos
+        - avgViews
+        - avgEngagementRate
+        - marketPosition
+        - viralOutliers
