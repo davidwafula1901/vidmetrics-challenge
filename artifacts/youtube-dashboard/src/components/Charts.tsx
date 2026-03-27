@@ -9,25 +9,28 @@ import { formatCompactNumber } from "@/lib/utils";
 
 const AMBER = "#f59e0b";
 const ORANGE = "#f97316";
-const DIM = "rgba(113,113,122,0.35)";
+const DIM = "rgba(120,120,130,0.3)";
 
 interface ChartsProps {
   videos: VideoStats[];
   avgEngagementRate: number;
 }
 
+const Thumbnail = ({ src, alt }: { src?: string; alt?: string }) =>
+  src ? (
+    <img src={src} alt={alt ?? ""} className="w-full h-[118px] object-cover rounded-lg mb-2.5 border border-white/10" />
+  ) : null;
+
 const ScatterTooltip = ({ active, payload }: any) => {
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
-    <div className="bg-card border border-border/60 p-3 rounded-xl shadow-2xl w-[240px] text-left">
-      {d.thumbnailUrl && (
-        <img src={d.thumbnailUrl} alt="" className="w-full h-[120px] object-cover rounded-lg mb-2.5 border border-border/40" />
-      )}
-      <p className="text-sm font-semibold text-foreground leading-snug line-clamp-2 mb-2">{d.title}</p>
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
-        <span>Views <span className="text-foreground font-medium">{formatCompactNumber(d.viewCount)}</span></span>
-        <span className="font-bold" style={{ color: AMBER }}>{d.engagementRate.toFixed(2)}% Eng</span>
+    <div className="bg-[#1f1f1f] border border-white/10 p-3 rounded-xl shadow-2xl w-[236px] text-left">
+      <Thumbnail src={d.thumbnailUrl} alt={d.title} />
+      <p className="text-[13px] font-medium text-white leading-snug line-clamp-2 mb-2">{d.title}</p>
+      <div className="flex items-center justify-between text-xs text-gray-400">
+        <span>Views <span className="text-white font-medium">{formatCompactNumber(d.viewCount)}</span></span>
+        <span style={{ color: AMBER }} className="font-medium">{d.engagementRate.toFixed(2)}% eng.</span>
       </div>
     </div>
   );
@@ -37,14 +40,13 @@ const BarTooltip = ({ active, payload }: any) => {
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
-    <div className="bg-card border border-border/60 p-3 rounded-xl shadow-2xl w-[200px] text-left">
-      <p className="text-xs font-semibold text-foreground leading-snug line-clamp-2 mb-2">{d.title}</p>
-      <p className="text-xs text-muted-foreground">
-        Views <span className="text-foreground font-medium">{formatCompactNumber(d.viewCount)}</span>
-      </p>
-      <p className="text-xs text-muted-foreground mt-0.5">
-        Date <span className="text-foreground font-medium">{d.dateFormatted}</span>
-      </p>
+    <div className="bg-[#1f1f1f] border border-white/10 p-3 rounded-xl shadow-2xl w-[236px] text-left">
+      <Thumbnail src={d.thumbnailUrl} alt={d.title} />
+      <p className="text-[13px] font-medium text-white leading-snug line-clamp-2 mb-2">{d.title}</p>
+      <div className="flex items-center justify-between text-xs text-gray-400">
+        <span>Views <span className="text-white font-medium">{formatCompactNumber(d.viewCount)}</span></span>
+        <span className="text-gray-500">{d.dateFormatted}</span>
+      </div>
     </div>
   );
 };
@@ -55,12 +57,12 @@ const ViralDot = (props: any) => {
   if (isViral) {
     return (
       <g transform={`translate(${cx},${cy})`}>
-        <circle r={13} fill={AMBER} opacity={0.15} />
-        <circle r={7} fill={AMBER} stroke="#fff" strokeWidth={1.5} filter="drop-shadow(0 0 5px #f59e0b88)" />
+        <circle r={12} fill={AMBER} opacity={0.12} />
+        <circle r={6} fill={AMBER} stroke="rgba(255,255,255,0.8)" strokeWidth={1.5} filter="drop-shadow(0 0 4px #f59e0b80)" />
       </g>
     );
   }
-  return <circle cx={cx} cy={cy} r={4} fill={DIM} />;
+  return <circle cx={cx} cy={cy} r={3.5} fill={DIM} />;
 };
 
 export function Charts({ videos, avgEngagementRate }: ChartsProps) {
@@ -73,36 +75,37 @@ export function Charts({ videos, avgEngagementRate }: ChartsProps) {
     }));
 
   const axisProps = {
-    stroke: "hsl(240 5% 55%)",
+    stroke: "rgba(140,140,150,0.5)",
     fontSize: 11,
     tickLine: false,
     axisLine: false,
+    fontFamily: "Roboto, Inter, sans-serif",
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-6">
-      {/* Scatter */}
-      <Card className="relative overflow-hidden border-border/50">
-        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-amber-500 to-transparent opacity-60" />
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      {/* Scatter: Views vs Engagement */}
+      <Card className="relative overflow-hidden border-border/40 bg-card/60">
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-amber-500/60 to-transparent" />
+        <CardHeader className="pb-1">
+          <CardTitle className="text-sm font-medium text-foreground flex items-center gap-2">
             Views vs Engagement
-            <span className="ml-auto text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-muted px-2 py-0.5 rounded-full">Scatter</span>
+            <span className="ml-auto text-[10px] font-medium uppercase tracking-wider text-muted-foreground bg-muted px-2 py-0.5 rounded-full">Scatter</span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="h-[300px]">
+        <CardContent className="h-[290px]">
           <ResponsiveContainer width="100%" height="100%">
-            <ScatterChart margin={{ top: 10, right: 16, bottom: 16, left: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(240 4% 18%)" vertical={false} />
+            <ScatterChart margin={{ top: 10, right: 14, bottom: 14, left: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(60,60,60,0.5)" vertical={false} />
               <XAxis type="number" dataKey="viewCount" name="Views" tickFormatter={formatCompactNumber} {...axisProps} />
               <YAxis type="number" dataKey="engagementRate" name="Engagement" tickFormatter={v => `${v}%`} {...axisProps} />
-              <Tooltip cursor={{ strokeDasharray: "4 4", stroke: AMBER, opacity: 0.4 }} content={<ScatterTooltip />} />
+              <Tooltip cursor={{ strokeDasharray: "4 4", stroke: AMBER, opacity: 0.3 }} content={<ScatterTooltip />} />
               <ReferenceLine
                 y={avgEngagementRate}
                 stroke={AMBER}
                 strokeDasharray="5 4"
-                strokeOpacity={0.7}
-                label={{ position: "insideTopRight", value: "Channel Avg", fill: AMBER, fontSize: 10, fontWeight: 700, dx: -4 }}
+                strokeOpacity={0.6}
+                label={{ position: "insideTopRight", value: "Avg", fill: AMBER, fontSize: 10, fontWeight: 500, dx: -4 }}
               />
               <Scatter
                 data={videos}
@@ -115,29 +118,29 @@ export function Charts({ videos, avgEngagementRate }: ChartsProps) {
         </CardContent>
       </Card>
 
-      {/* Bar */}
-      <Card className="relative overflow-hidden border-border/50">
-        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-orange-500 to-transparent opacity-60" />
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-2">
+      {/* Bar: Recent View Growth */}
+      <Card className="relative overflow-hidden border-border/40 bg-card/60">
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-orange-500/60 to-transparent" />
+        <CardHeader className="pb-1">
+          <CardTitle className="text-sm font-medium text-foreground flex items-center gap-2">
             Recent View Growth
-            <span className="ml-auto text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-muted px-2 py-0.5 rounded-full">Last 20</span>
+            <span className="ml-auto text-[10px] font-medium uppercase tracking-wider text-muted-foreground bg-muted px-2 py-0.5 rounded-full">Last 20</span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="h-[300px]">
+        <CardContent className="h-[290px]">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={timeData} margin={{ top: 10, right: 8, bottom: 16, left: 0 }}>
+            <BarChart data={timeData} margin={{ top: 10, right: 8, bottom: 14, left: 0 }}>
               <defs>
                 <linearGradient id="barGold" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={AMBER} stopOpacity={1} />
-                  <stop offset="100%" stopColor={ORANGE} stopOpacity={0.3} />
+                  <stop offset="0%" stopColor={AMBER} stopOpacity={0.95} />
+                  <stop offset="100%" stopColor={ORANGE} stopOpacity={0.25} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(240 4% 18%)" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(60,60,60,0.5)" vertical={false} />
               <XAxis dataKey="dateFormatted" {...axisProps} dy={8} interval="preserveStartEnd" />
               <YAxis tickFormatter={formatCompactNumber} {...axisProps} />
-              <Tooltip content={<BarTooltip />} cursor={{ fill: "hsl(240 4% 18%)", opacity: 0.6 }} />
-              <Bar dataKey="viewCount" fill="url(#barGold)" radius={[4, 4, 0, 0]} maxBarSize={32} />
+              <Tooltip content={<BarTooltip />} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
+              <Bar dataKey="viewCount" fill="url(#barGold)" radius={[3, 3, 0, 0]} maxBarSize={28} />
             </BarChart>
           </ResponsiveContainer>
         </CardContent>

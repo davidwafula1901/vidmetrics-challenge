@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { AlertCircle, Users, Eye, Activity, Target, TrendingUp, Video } from "lucide-react";
+import {
+  AlertCircle, Users, Eye, Activity, Target, TrendingUp,
+  TrendingDown, Video, Calendar, Flame, Star, Clock3,
+  BarChart2, Heart,
+} from "lucide-react";
 
 import { Sidebar } from "@/components/Sidebar";
 import { Header } from "@/components/Header";
@@ -11,12 +15,90 @@ import { VideoTable } from "@/components/VideoTable";
 
 import { useChannelData, exportToCSV } from "@/hooks/use-youtube";
 import { formatCompactNumber } from "@/lib/utils";
+import { computeInsights } from "@/lib/insights";
+import {
+  loadRecentSearches,
+  saveRecentSearch,
+  type RecentSearch,
+} from "@/lib/recent-searches";
 
 const SUGGESTIONS = ["@mkbhd", "@linustechtips", "@veritasium"];
 
+/* ─── Insight Stat card ─────────────────────────────────────────────────── */
+function InsightBadge({
+  icon: Icon,
+  label,
+  value,
+  sub,
+  up,
+}: {
+  icon: any;
+  label: string;
+  value: string;
+  sub?: string;
+  up?: boolean;
+}) {
+  return (
+    <div className="flex items-start gap-3 p-4 rounded-xl border border-border/40 bg-card/50 hover:bg-card/80 transition-colors">
+      <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center shrink-0 mt-0.5">
+        <Icon className="w-4 h-4 text-amber-500" />
+      </div>
+      <div className="min-w-0">
+        <p className="text-[11px] text-muted-foreground font-medium mb-0.5">{label}</p>
+        <p className="text-[15px] font-medium text-foreground leading-tight">{value}</p>
+        {sub && (
+          <p className={`text-[11px] mt-0.5 font-medium flex items-center gap-0.5 ${up === true ? "text-emerald-500" : up === false ? "text-red-400" : "text-muted-foreground"}`}>
+            {up === true && <TrendingUp className="w-3 h-3" />}
+            {up === false && <TrendingDown className="w-3 h-3" />}
+            {sub}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ─── Steps guide ───────────────────────────────────────────────────────── */
+const STEPS = [
+  {
+    n: 1,
+    title: "Search Channel",
+    desc: "Find any public YouTube creator to decode their success.",
+  },
+  {
+    n: 2,
+    title: "Analyze Metrics",
+    desc: "Get deep insights on engagement, views, and upload frequency.",
+  },
+  {
+    n: 3,
+    title: "Spot Trends",
+    desc: "See their highest performing videos to adapt your own strategy.",
+  },
+];
+
+/* ─── Dashboard ─────────────────────────────────────────────────────────── */
 export default function Dashboard() {
   const [channelUrl, setChannelUrl] = useState("");
+  const [recentSearches, setRecentSearches] = useState<RecentSearch[]>(() =>
+    loadRecentSearches()
+  );
   const { data, isLoading, error } = useChannelData(channelUrl);
+
+  // Persist recent search when data arrives
+  useEffect(() => {
+    if (data?.channel && channelUrl) {
+      const updated = saveRecentSearch({
+        url: channelUrl,
+        title: data.channel.title,
+        thumbnail: data.channel.thumbnailUrl,
+        customUrl: data.channel.customUrl,
+      });
+      setRecentSearches(updated);
+    }
+  }, [data?.channel?.title]);
+
+  const insights = data ? computeInsights(data.videos) : null;
 
   const handleDownload = () => {
     if (data?.videos && data?.channel) exportToCSV(data.videos, data.channel.title);
@@ -24,7 +106,7 @@ export default function Dashboard() {
 
   return (
     <div className="flex h-screen bg-background overflow-hidden">
-      <Sidebar hasData={!!data} />
+      <Sidebar hasData={!!data} recentSearches={recentSearches} onSelectSearch={setChannelUrl} />
 
       <div className="flex-1 flex flex-col min-w-0">
         <Header
@@ -32,146 +114,158 @@ export default function Dashboard() {
           isLoading={isLoading}
           hasData={!!data}
           onDownloadCSV={handleDownload}
+          recentSearches={recentSearches}
         />
 
         <main className="flex-1 overflow-y-auto">
-          <div className="max-w-7xl mx-auto px-5 py-6">
+          <div className="max-w-7xl mx-auto px-4 md:px-6 py-5">
             <AnimatePresence mode="wait">
 
-              {/* EMPTY STATE */}
+              {/* ── EMPTY STATE ──────────────────────────────────────── */}
               {!channelUrl && !isLoading && !error && (
                 <motion.div
                   key="empty"
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="flex flex-col items-center justify-center text-center min-h-[70vh] py-20 px-4 rounded-2xl border border-border/40 bg-card/30 backdrop-blur-xl relative overflow-hidden"
+                  className="flex flex-col items-center justify-center text-center min-h-[72vh] py-16 px-4"
                 >
-                  <img
-                    src={`${import.meta.env.BASE_URL}images/empty-state-bg.png`}
-                    alt=""
-                    className="absolute inset-0 w-full h-full object-cover opacity-15 mix-blend-overlay pointer-events-none select-none"
-                  />
-                  <div className="relative z-10 flex flex-col items-center">
-                    <motion.img
-                      src={`${import.meta.env.BASE_URL}images/logo-icon.png`}
-                      alt="C-Stats"
-                      className="w-20 h-20 mb-6 drop-shadow-2xl"
-                      animate={{ y: [0, -8, 0] }}
-                      transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                    />
-                    <h2 className="text-3xl font-black tracking-tight text-foreground mb-3">
-                      Unlock Channel Intelligence
-                    </h2>
-                    <p className="text-muted-foreground max-w-md text-base leading-relaxed mb-8">
-                      Paste any YouTube channel URL or @handle in the search bar to generate a full performance breakdown.
-                    </p>
-                    <div className="flex flex-wrap justify-center gap-2.5">
-                      {SUGGESTIONS.map((s, i) => (
-                        <motion.button
-                          key={s}
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.15 + i * 0.08 }}
-                          onClick={() => setChannelUrl(s)}
-                          className="px-4 py-2 rounded-full border border-border/50 bg-muted/40 text-sm font-semibold text-foreground hover:bg-amber-500 hover:text-black hover:border-amber-500 transition-all duration-200 shadow-sm"
-                        >
-                          {s}
-                        </motion.button>
-                      ))}
-                    </div>
+                  {/* icon */}
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center mb-6 shadow-xl shadow-amber-500/25">
+                    <BarChart2 className="w-7 h-7 text-white" />
+                  </div>
+
+                  <h2 className="text-2xl font-medium text-foreground mb-2 tracking-tight">
+                    Ready to analyze the competition?
+                  </h2>
+                  <p className="text-muted-foreground max-w-[420px] text-[15px] leading-relaxed mb-10">
+                    Enter a YouTube channel name or URL above to instantly uncover their video
+                    strategy, engagement metrics, and top performing content.
+                  </p>
+
+                  {/* 3-step guide */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-[580px] mb-10 text-left">
+                    {STEPS.map((s, i) => (
+                      <motion.div
+                        key={s.n}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.1 + i * 0.08 }}
+                        className="p-4 rounded-xl border border-border/40 bg-card/50 flex flex-col gap-2"
+                      >
+                        <span className="text-amber-500 text-xs font-medium tabular-nums">{s.n}</span>
+                        <p className="text-foreground text-[13px] font-medium leading-tight">{s.title}</p>
+                        <p className="text-muted-foreground text-[12px] leading-relaxed">{s.desc}</p>
+                      </motion.div>
+                    ))}
+                  </div>
+
+                  {/* suggestion pills */}
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <span className="text-xs text-muted-foreground self-center mr-1">Try:</span>
+                    {SUGGESTIONS.map((s, i) => (
+                      <motion.button
+                        key={s}
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: 0.3 + i * 0.07 }}
+                        onClick={() => setChannelUrl(s)}
+                        className="px-3.5 py-1.5 rounded-full border border-border/50 bg-muted/40 text-[13px] font-medium text-foreground hover:bg-amber-500 hover:text-black hover:border-amber-500 transition-all duration-150"
+                      >
+                        {s}
+                      </motion.button>
+                    ))}
                   </div>
                 </motion.div>
               )}
 
-              {/* ERROR */}
+              {/* ── ERROR ────────────────────────────────────────────── */}
               {error && (
                 <motion.div
                   key="error"
                   initial={{ opacity: 0, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="flex items-start gap-4 p-6 rounded-2xl bg-destructive/10 border border-destructive/20 max-w-2xl mx-auto mt-16"
+                  className="flex items-start gap-4 p-5 rounded-xl bg-destructive/10 border border-destructive/20 max-w-xl mx-auto mt-16"
                 >
-                  <AlertCircle className="w-6 h-6 text-destructive shrink-0 mt-0.5" />
+                  <AlertCircle className="w-5 h-5 text-destructive shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-bold text-destructive">Analysis Failed</p>
-                    <p className="text-sm text-destructive/80 mt-1">
-                      {(error as any)?.message || "Could not resolve the channel. Please check the URL and try again."}
+                    <p className="font-medium text-destructive text-sm">Could not load channel</p>
+                    <p className="text-sm text-destructive/70 mt-0.5">
+                      {(error as any)?.message || "Check the URL or handle and try again."}
                     </p>
                   </div>
                 </motion.div>
               )}
 
-              {/* LOADING SKELETON */}
+              {/* ── LOADING SKELETON ─────────────────────────────────── */}
               {isLoading && (
-                <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-5">
-                  <div className="h-28 bg-card rounded-2xl border border-border/40 animate-pulse" />
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    {[0,1,2,3].map(i => <div key={i} className="h-[100px] bg-card rounded-xl border border-border/40 animate-pulse" />)}
+                <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
+                  <div className="h-[100px] bg-card rounded-xl border border-border/40 animate-pulse" />
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    {[0,1,2,3].map(i => <div key={i} className="h-[90px] bg-card rounded-xl border border-border/40 animate-pulse" />)}
                   </div>
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                    <div className="h-[340px] bg-card rounded-xl border border-border/40 animate-pulse" />
-                    <div className="h-[340px] bg-card rounded-xl border border-border/40 animate-pulse" />
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                    {[0,1,2,3,4].map(i => <div key={i} className="h-[80px] bg-card rounded-xl border border-border/40 animate-pulse" />)}
+                  </div>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div className="h-[310px] bg-card rounded-xl border border-border/40 animate-pulse" />
+                    <div className="h-[310px] bg-card rounded-xl border border-border/40 animate-pulse" />
                   </div>
                 </motion.div>
               )}
 
-              {/* DASHBOARD */}
+              {/* ── DASHBOARD ────────────────────────────────────────── */}
               {data && !isLoading && !error && (
                 <motion.div
                   key="dashboard"
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="space-y-6 pb-16"
+                  className="space-y-5 pb-16"
                 >
-                  {/* Channel Header */}
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 p-6 rounded-2xl border border-border/40 bg-card/50 backdrop-blur-sm">
-                    <div className="relative shrink-0">
-                      <div className="absolute -inset-1 rounded-full bg-gradient-to-tr from-amber-500 via-orange-400 to-amber-600 opacity-60 animate-spin" style={{ animationDuration: "6s" }} />
-                      <img
-                        src={data.channel.thumbnailUrl}
-                        alt={data.channel.title}
-                        className="relative w-16 h-16 rounded-full border-2 border-background object-cover shadow-lg"
-                      />
-                    </div>
-
+                  {/* Channel header */}
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-5 rounded-xl border border-border/40 bg-card/50">
+                    <img
+                      src={data.channel.thumbnailUrl}
+                      alt={data.channel.title}
+                      className="w-14 h-14 rounded-full border-2 border-border/60 object-cover shadow-md shrink-0"
+                    />
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <h2 className="text-xl font-black text-foreground tracking-tight">{data.channel.title}</h2>
+                        <h2 className="text-lg font-medium text-foreground">{data.channel.title}</h2>
                         {data.channel.customUrl && (
-                          <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-md font-medium border border-border/40">
+                          <span className="text-[11px] text-muted-foreground bg-muted px-2 py-0.5 rounded-md border border-border/40">
                             {data.channel.customUrl}
                           </span>
                         )}
-                        <span className="ml-auto flex items-center gap-1.5 text-xs font-bold text-emerald-500 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
-                          <TrendingUp className="w-3.5 h-3.5" />
-                          {formatCompactNumber(data.channel.subscriberCount)} subscribers
+                        <span className="ml-auto flex items-center gap-1 text-[11px] font-medium text-emerald-500 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+                          <TrendingUp className="w-3 h-3" />
+                          {formatCompactNumber(data.channel.subscriberCount)} subs
                         </span>
                       </div>
-                      <p className="text-sm text-muted-foreground line-clamp-1 mb-3">
+                      <p className="text-[13px] text-muted-foreground line-clamp-1 mb-2.5">
                         {data.channel.description || "No description provided."}
                       </p>
-                      <div className="flex flex-wrap gap-5">
-                        <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                      <div className="flex flex-wrap gap-4">
+                        <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                           <Video className="w-3.5 h-3.5" /> {formatCompactNumber(data.channel.videoCount)} videos
                         </span>
-                        <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                        <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                           <Eye className="w-3.5 h-3.5" /> {formatCompactNumber(data.channel.viewCount)} total views
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* KPI Cards — equal height via items-stretch */}
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+                  {/* KPI Cards */}
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 items-stretch">
                     <KpiCard index={0} title="Subscribers" value={formatCompactNumber(data.channel.subscriberCount)} icon={Users} />
-                    <KpiCard index={1} title="Avg. Views" value={formatCompactNumber(data.avgViews)} icon={Eye} />
+                    <KpiCard index={1} title="Avg. Views / Video" value={formatCompactNumber(data.avgViews)} icon={Eye} />
                     <KpiCard
                       index={2}
                       title="Avg. Engagement"
                       value={`${data.avgEngagementRate.toFixed(2)}%`}
                       icon={Activity}
-                      trend="Industry avg: ~2–4%"
+                      trend="Industry avg 2–4%"
                       trendUp={data.avgEngagementRate > 3}
                     />
                     <KpiCard
@@ -179,9 +273,51 @@ export default function Dashboard() {
                       title="Market Position"
                       value={data.marketPosition}
                       icon={Target}
-                      className="border-amber-500/25 bg-amber-500/5"
+                      className="border-amber-500/20 bg-amber-500/5"
                     />
                   </div>
+
+                  {/* Insights panel */}
+                  {insights && (
+                    <div>
+                      <p className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground mb-2.5">Channel Insights</p>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                        <InsightBadge
+                          icon={Clock3}
+                          label="Upload Frequency"
+                          value={`${insights.uploadsPerMonth}× / month`}
+                          sub={insights.avgGapDays > 0 ? `Every ~${insights.avgGapDays} days` : undefined}
+                        />
+                        <InsightBadge
+                          icon={insights.trendUp ? TrendingUp : TrendingDown}
+                          label="Engagement Trend"
+                          value={`${insights.trendPct > 0 ? "+" : ""}${insights.trendPct}%`}
+                          sub={`Last 10 vs prev 10 videos`}
+                          up={insights.trendUp}
+                        />
+                        <InsightBadge
+                          icon={Calendar}
+                          label="Best Posting Day"
+                          value={insights.bestDay}
+                          sub="Highest avg views"
+                        />
+                        <InsightBadge
+                          icon={Heart}
+                          label="Like / View Ratio"
+                          value={`${insights.likeRatio}%`}
+                          sub={insights.likeRatio > 4 ? "Strong audience loyalty" : "Room to grow"}
+                          up={insights.likeRatio > 4}
+                        />
+                        <InsightBadge
+                          icon={Star}
+                          label="Consistency Score"
+                          value={`${insights.consistencyScore} / 100`}
+                          sub={insights.consistencyScore >= 70 ? "Very consistent" : insights.consistencyScore >= 40 ? "Moderate" : "Irregular schedule"}
+                          up={insights.consistencyScore >= 60}
+                        />
+                      </div>
+                    </div>
+                  )}
 
                   {/* Charts */}
                   <Charts videos={data.videos} avgEngagementRate={data.avgEngagementRate} />
@@ -189,7 +325,7 @@ export default function Dashboard() {
                   {/* Viral Outliers */}
                   <Outliers videos={data.viralOutliers} />
 
-                  {/* Data Table */}
+                  {/* Video Table */}
                   <VideoTable videos={data.videos} />
                 </motion.div>
               )}

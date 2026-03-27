@@ -1,8 +1,15 @@
-import { BarChart3, Settings, Youtube, Sun, Moon, Zap } from "lucide-react";
+import { BarChart3, Settings, Youtube, Sun, Moon, Zap, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
+import type { RecentSearch } from "@/lib/recent-searches";
 
-export function Sidebar({ hasData }: { hasData?: boolean }) {
+interface SidebarProps {
+  hasData?: boolean;
+  recentSearches?: RecentSearch[];
+  onSelectSearch?: (url: string) => void;
+}
+
+export function Sidebar({ hasData, recentSearches = [], onSelectSearch }: SidebarProps) {
   const [isDark, setIsDark] = useState(true);
 
   useEffect(() => {
@@ -10,74 +17,98 @@ export function Sidebar({ hasData }: { hasData?: boolean }) {
   }, [isDark]);
 
   return (
-    <aside className="hidden md:flex w-60 flex-col border-r border-border/40 bg-card/40 backdrop-blur-xl h-full shrink-0 z-20">
+    <aside className="hidden md:flex w-[220px] flex-col border-r border-border/50 bg-card/60 backdrop-blur-xl h-full shrink-0 z-20">
       {/* Logo */}
-      <div className="px-5 py-5 border-b border-border/40">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/25 shrink-0">
-            <Youtube className="w-5 h-5 text-white" strokeWidth={2.5} />
+      <div className="px-4 py-4 border-b border-border/40">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-md shadow-amber-500/20 shrink-0">
+            <Youtube className="w-4 h-4 text-white" strokeWidth={2.5} />
           </div>
           <div>
-            <span className="font-black text-base tracking-tight text-foreground">C-Stats</span>
-            <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold leading-none mt-0.5">Pro Analytics</p>
+            <span className="font-medium text-sm text-foreground tracking-tight">C-Stats</span>
+            <p className="text-[10px] text-muted-foreground leading-none mt-0.5 tracking-wide">Pro Analytics</p>
           </div>
         </div>
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-3 py-4 space-y-1">
-        <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground px-2 mb-3">Analytics</p>
+      <nav className="px-2.5 pt-3 pb-1">
+        <p className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground px-2 mb-2">Analytics</p>
         <a
           href="#"
-          className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-amber-500/10 text-amber-500 font-semibold text-sm transition-all"
+          className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-amber-500/10 text-amber-500 font-medium text-sm transition-all"
         >
           <BarChart3 className="w-4 h-4 shrink-0" />
           Dashboard
-          <span className="ml-auto w-2 h-2 rounded-full bg-emerald-500 shadow shadow-emerald-500/50 animate-pulse" />
+          <span className="ml-auto w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
         </a>
       </nav>
 
+      {/* Recent Searches */}
+      <div className="flex-1 px-2.5 py-3 overflow-y-auto min-h-0">
+        {recentSearches.length > 0 && (
+          <>
+            <p className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground px-2 mb-2 flex items-center gap-1.5">
+              <Clock className="w-3 h-3" /> Recent
+            </p>
+            <div className="space-y-0.5">
+              {recentSearches.map(s => (
+                <button
+                  key={s.url + s.searchedAt}
+                  onClick={() => onSelectSearch?.(s.url)}
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-muted/60 transition-all text-left group"
+                >
+                  <img
+                    src={s.thumbnail}
+                    alt={s.title}
+                    className="w-6 h-6 rounded-full object-cover flex-shrink-0 border border-border/50"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs text-foreground truncate font-medium leading-tight">{s.title}</p>
+                    <p className="text-[10px] text-muted-foreground truncate">{s.customUrl || s.url}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+
       {/* Bottom */}
-      <div className="px-3 pb-5 space-y-3 border-t border-border/40 pt-4">
+      <div className="px-2.5 pb-4 space-y-2 border-t border-border/40 pt-3">
         {hasData && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-            <Zap className="w-3.5 h-3.5 text-amber-500" />
-            <span className="text-xs font-bold text-amber-500">50 Videos Analyzed</span>
+          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/15">
+            <Zap className="w-3 h-3 text-amber-500 shrink-0" />
+            <span className="text-[11px] font-medium text-amber-500">50 videos analyzed</span>
           </div>
         )}
 
-        <div className="px-1">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-2">Theme</p>
-          <div className="flex bg-background rounded-xl p-1 border border-border/50 gap-1">
+        <div>
+          <p className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground px-2 mb-1.5">Theme</p>
+          <div className="flex bg-background rounded-lg p-0.5 border border-border/50 gap-0.5">
             <button
               onClick={() => setIsDark(false)}
               className={cn(
-                "flex-1 flex items-center justify-center gap-1.5 text-xs py-1.5 rounded-lg transition-all font-semibold",
-                !isDark
-                  ? "bg-white text-zinc-900 shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
+                "flex-1 flex items-center justify-center gap-1 text-[11px] py-1.5 rounded-md transition-all font-medium",
+                !isDark ? "bg-white text-zinc-800 shadow-sm" : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <Sun className="w-3 h-3" />
-              Light
+              <Sun className="w-3 h-3" /> Light
             </button>
             <button
               onClick={() => setIsDark(true)}
               className={cn(
-                "flex-1 flex items-center justify-center gap-1.5 text-xs py-1.5 rounded-lg transition-all font-semibold",
-                isDark
-                  ? "bg-zinc-800 text-white shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
+                "flex-1 flex items-center justify-center gap-1 text-[11px] py-1.5 rounded-md transition-all font-medium",
+                isDark ? "bg-zinc-800 text-white shadow-sm" : "text-muted-foreground hover:text-foreground"
               )}
             >
-              <Moon className="w-3 h-3" />
-              Dark
+              <Moon className="w-3 h-3" /> Dark
             </button>
           </div>
         </div>
 
-        <button className="w-full flex items-center gap-2.5 px-3 py-2 text-muted-foreground text-sm hover:text-foreground hover:bg-muted/50 rounded-xl transition-all">
-          <Settings className="w-4 h-4 shrink-0" />
+        <button className="w-full flex items-center gap-2 px-2.5 py-2 text-muted-foreground text-[13px] hover:text-foreground hover:bg-muted/50 rounded-lg transition-all">
+          <Settings className="w-3.5 h-3.5 shrink-0" />
           Settings
         </button>
       </div>
