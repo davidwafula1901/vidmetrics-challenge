@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   AlertCircle, Users, Eye, Activity, Target, TrendingUp,
@@ -90,7 +90,12 @@ export default function Dashboard() {
   const [recentSearches, setRecentSearches] = useState<RecentSearch[]>(() =>
     loadRecentSearches()
   );
+  const scrollRef = useRef<HTMLElement>(null);
   const { data, isLoading, error } = useChannelData(channelUrl);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  }, [channelUrl]);
 
   useEffect(() => {
     if (data?.channel && channelUrl) {
@@ -123,7 +128,7 @@ export default function Dashboard() {
           recentSearches={recentSearches}
         />
 
-        <main className="flex-1 overflow-y-auto">
+        <main ref={scrollRef} className="flex-1 overflow-y-auto">
           <div className="max-w-7xl mx-auto px-4 md:px-6 py-5">
             <AnimatePresence mode="wait">
 
