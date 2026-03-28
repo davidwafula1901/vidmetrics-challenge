@@ -106,8 +106,8 @@ export default function Dashboard() {
 
   const insights = data ? computeInsights(data.videos) : null;
 
-  const handleDownload = () => {
-    if (data?.videos && data?.channel) exportToCSV(data.videos, data.channel.title);
+  const handleDownload = async () => {
+    if (data?.videos && data?.channel) await exportToCSV(data.videos, data.channel.title);
   };
 
   return (
