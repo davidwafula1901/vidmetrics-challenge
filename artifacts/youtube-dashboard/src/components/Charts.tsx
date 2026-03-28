@@ -74,6 +74,13 @@ export function Charts({ videos, avgEngagementRate }: ChartsProps) {
       dateFormatted: new Date(v.publishedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
     }));
 
+  // Build ticks: start from latest bar (rightmost), step back every 2 bars.
+  // Collect in reverse then flip so they appear left→right on the axis.
+  const barTicks: string[] = [];
+  for (let i = timeData.length - 1; i >= 0; i -= 2) {
+    barTicks.unshift(timeData[i].dateFormatted);
+  }
+
   const axisProps = {
     stroke: "rgba(140,140,150,0.5)",
     fontSize: 11,
@@ -137,7 +144,13 @@ export function Charts({ videos, avgEngagementRate }: ChartsProps) {
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(60,60,60,0.5)" vertical={false} />
-              <XAxis dataKey="dateFormatted" {...axisProps} dy={8} interval="preserveStartEnd" />
+              <XAxis
+                dataKey="dateFormatted"
+                {...axisProps}
+                dy={8}
+                ticks={barTicks}
+                interval={0}
+              />
               <YAxis tickFormatter={formatCompactNumber} {...axisProps} />
               <Tooltip content={<BarTooltip />} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
               <Bar dataKey="viewCount" fill="url(#barGold)" radius={[3, 3, 0, 0]} maxBarSize={28} />
