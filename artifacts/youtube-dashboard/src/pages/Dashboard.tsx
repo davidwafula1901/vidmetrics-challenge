@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   AlertCircle, Users, Eye, Activity, Target, TrendingUp,
   TrendingDown, Video, Calendar, Flame, Star, Clock3,
-  BarChart2, Heart,
+  BarChart2, Heart, Youtube,
 } from "lucide-react";
 
 import { Sidebar } from "@/components/Sidebar";
@@ -12,6 +12,7 @@ import { KpiCard } from "@/components/KpiCard";
 import { Charts } from "@/components/Charts";
 import { Outliers } from "@/components/Outliers";
 import { VideoTable } from "@/components/VideoTable";
+import { RelatedChannels } from "@/components/RelatedChannels";
 
 import { useChannelData, exportToCSV } from "@/hooks/use-youtube";
 import { formatCompactNumber } from "@/lib/utils";
@@ -31,17 +32,19 @@ function InsightBadge({
   value,
   sub,
   up,
+  accent,
 }: {
   icon: any;
   label: string;
   value: string;
   sub?: string;
   up?: boolean;
+  accent?: boolean;
 }) {
   return (
     <div className="flex items-start gap-3 p-4 rounded-xl border border-border/40 bg-card/50 hover:bg-card/80 transition-colors">
-      <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center shrink-0 mt-0.5">
-        <Icon className="w-4 h-4 text-amber-500" />
+      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${accent ? "bg-[#FF0000]/10" : "bg-amber-500/10"}`}>
+        <Icon className={`w-4 h-4 ${accent ? "text-[#FF0000]" : "text-amber-500"}`} />
       </div>
       <div className="min-w-0">
         <p className="text-[11px] text-muted-foreground font-medium mb-0.5">{label}</p>
@@ -60,22 +63,26 @@ function InsightBadge({
 
 /* ─── Steps guide ───────────────────────────────────────────────────────── */
 const STEPS = [
-  {
-    n: 1,
-    title: "Search Channel",
-    desc: "Find any public YouTube creator to decode their success.",
-  },
-  {
-    n: 2,
-    title: "Analyze Metrics",
-    desc: "Get deep insights on engagement, views, and upload frequency.",
-  },
-  {
-    n: 3,
-    title: "Spot Trends",
-    desc: "See their highest performing videos to adapt your own strategy.",
-  },
+  { n: 1, title: "Search Channel", desc: "Find any public YouTube creator to decode their success." },
+  { n: 2, title: "Analyze Metrics", desc: "Get deep insights on engagement, views, and upload frequency." },
+  { n: 3, title: "Spot Trends", desc: "See their highest performing videos to adapt your own strategy." },
 ];
+
+/* ─── Footer ────────────────────────────────────────────────────────────── */
+function Footer() {
+  return (
+    <footer className="mt-16 py-6 border-t border-border/40 text-center">
+      <p className="text-[13px] text-muted-foreground flex items-center justify-center gap-1.5">
+        Made with{" "}
+        <span className="text-[#FF0000]">
+          <Heart className="w-3.5 h-3.5 inline fill-[#FF0000]" />
+        </span>{" "}
+        by{" "}
+        <span className="font-medium text-foreground">David Wafula</span>
+      </p>
+    </footer>
+  );
+}
 
 /* ─── Dashboard ─────────────────────────────────────────────────────────── */
 export default function Dashboard() {
@@ -85,7 +92,6 @@ export default function Dashboard() {
   );
   const { data, isLoading, error } = useChannelData(channelUrl);
 
-  // Persist recent search when data arrives
   useEffect(() => {
     if (data?.channel && channelUrl) {
       const updated = saveRecentSearch({
@@ -130,8 +136,7 @@ export default function Dashboard() {
                   exit={{ opacity: 0 }}
                   className="flex flex-col items-center justify-center text-center min-h-[72vh] py-16 px-4"
                 >
-                  {/* icon */}
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center mb-6 shadow-xl shadow-amber-500/25">
+                  <div className="w-14 h-14 rounded-2xl bg-[#FF0000] flex items-center justify-center mb-6 shadow-xl shadow-red-500/25">
                     <BarChart2 className="w-7 h-7 text-white" />
                   </div>
 
@@ -143,7 +148,6 @@ export default function Dashboard() {
                     strategy, engagement metrics, and top performing content.
                   </p>
 
-                  {/* 3-step guide */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-[580px] mb-10 text-left">
                     {STEPS.map((s, i) => (
                       <motion.div
@@ -153,14 +157,13 @@ export default function Dashboard() {
                         transition={{ delay: 0.1 + i * 0.08 }}
                         className="p-4 rounded-xl border border-border/40 bg-card/50 flex flex-col gap-2"
                       >
-                        <span className="text-amber-500 text-xs font-medium tabular-nums">{s.n}</span>
+                        <span className="text-[#FF0000] text-xs font-medium tabular-nums">{s.n}</span>
                         <p className="text-foreground text-[13px] font-medium leading-tight">{s.title}</p>
                         <p className="text-muted-foreground text-[12px] leading-relaxed">{s.desc}</p>
                       </motion.div>
                     ))}
                   </div>
 
-                  {/* suggestion pills */}
                   <div className="flex flex-wrap justify-center gap-2">
                     <span className="text-xs text-muted-foreground self-center mr-1">Try:</span>
                     {SUGGESTIONS.map((s, i) => (
@@ -170,12 +173,14 @@ export default function Dashboard() {
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ delay: 0.3 + i * 0.07 }}
                         onClick={() => setChannelUrl(s)}
-                        className="px-3.5 py-1.5 rounded-full border border-border/50 bg-muted/40 text-[13px] font-medium text-foreground hover:bg-amber-500 hover:text-black hover:border-amber-500 transition-all duration-150"
+                        className="px-3.5 py-1.5 rounded-full border border-border/50 bg-muted/40 text-[13px] font-medium text-foreground hover:bg-[#FF0000] hover:text-white hover:border-[#FF0000] transition-all duration-150"
                       >
                         {s}
                       </motion.button>
                     ))}
                   </div>
+
+                  <Footer />
                 </motion.div>
               )}
 
@@ -220,14 +225,16 @@ export default function Dashboard() {
                   key="dashboard"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="space-y-5 pb-16"
+                  className="space-y-6 pb-4"
                 >
                   {/* Channel header */}
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-5 rounded-xl border border-border/40 bg-card/50">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-5 rounded-xl border border-border/40 bg-card/50 relative overflow-hidden">
+                    {/* YouTube Red accent stripe */}
+                    <div className="absolute top-0 left-0 right-0 h-0.5 bg-[#FF0000]/60" />
                     <img
                       src={data.channel.thumbnailUrl}
                       alt={data.channel.title}
-                      className="w-14 h-14 rounded-full border-2 border-border/60 object-cover shadow-md shrink-0"
+                      className="w-14 h-14 rounded-full border-2 border-[#FF0000]/30 object-cover shadow-md shrink-0"
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -252,6 +259,14 @@ export default function Dashboard() {
                         <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                           <Eye className="w-3.5 h-3.5" /> {formatCompactNumber(data.channel.viewCount)} total views
                         </span>
+                        <a
+                          href={`https://youtube.com/channel/${data.channel.channelId}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1 text-[11px] font-medium text-[#FF0000] hover:underline ml-auto"
+                        >
+                          <Youtube className="w-3.5 h-3.5" /> View on YouTube
+                        </a>
                       </div>
                     </div>
                   </div>
@@ -273,7 +288,7 @@ export default function Dashboard() {
                       title="Market Position"
                       value={data.marketPosition}
                       icon={Target}
-                      className="border-amber-500/20 bg-amber-500/5"
+                      className="border-[#FF0000]/15 bg-[#FF0000]/5"
                     />
                   </div>
 
@@ -292,8 +307,9 @@ export default function Dashboard() {
                           icon={insights.trendUp ? TrendingUp : TrendingDown}
                           label="Engagement Trend"
                           value={`${insights.trendPct > 0 ? "+" : ""}${insights.trendPct}%`}
-                          sub={`Last 10 vs prev 10 videos`}
+                          sub="Last 10 vs prev 10"
                           up={insights.trendUp}
+                          accent={!insights.trendUp}
                         />
                         <InsightBadge
                           icon={Calendar}
@@ -305,14 +321,14 @@ export default function Dashboard() {
                           icon={Heart}
                           label="Like / View Ratio"
                           value={`${insights.likeRatio}%`}
-                          sub={insights.likeRatio > 4 ? "Strong audience loyalty" : "Room to grow"}
+                          sub={insights.likeRatio > 4 ? "Strong loyalty" : "Room to grow"}
                           up={insights.likeRatio > 4}
                         />
                         <InsightBadge
                           icon={Star}
                           label="Consistency Score"
                           value={`${insights.consistencyScore} / 100`}
-                          sub={insights.consistencyScore >= 70 ? "Very consistent" : insights.consistencyScore >= 40 ? "Moderate" : "Irregular schedule"}
+                          sub={insights.consistencyScore >= 70 ? "Very consistent" : insights.consistencyScore >= 40 ? "Moderate" : "Irregular"}
                           up={insights.consistencyScore >= 60}
                         />
                       </div>
@@ -327,6 +343,16 @@ export default function Dashboard() {
 
                   {/* Video Table */}
                   <VideoTable videos={data.videos} />
+
+                  {/* Related Channels */}
+                  <RelatedChannels
+                    query={data.channel.title}
+                    excludeId={data.channel.channelId}
+                    onAnalyze={setChannelUrl}
+                  />
+
+                  {/* Footer */}
+                  <Footer />
                 </motion.div>
               )}
             </AnimatePresence>

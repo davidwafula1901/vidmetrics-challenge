@@ -21,7 +21,7 @@ export function Sidebar({ hasData, recentSearches = [], onSelectSearch }: Sideba
       {/* Logo */}
       <div className="px-4 py-4 border-b border-border/40">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-md shadow-amber-500/20 shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-[#FF0000] flex items-center justify-center shadow-md shadow-red-500/20 shrink-0">
             <Youtube className="w-4 h-4 text-white" strokeWidth={2.5} />
           </div>
           <div>
@@ -36,7 +36,7 @@ export function Sidebar({ hasData, recentSearches = [], onSelectSearch }: Sideba
         <p className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground px-2 mb-2">Analytics</p>
         <a
           href="#"
-          className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-amber-500/10 text-amber-500 font-medium text-sm transition-all"
+          className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-[#FF0000]/10 text-[#FF0000] font-medium text-sm transition-all"
         >
           <BarChart3 className="w-4 h-4 shrink-0" />
           Dashboard
@@ -77,9 +77,9 @@ export function Sidebar({ hasData, recentSearches = [], onSelectSearch }: Sideba
       {/* Bottom */}
       <div className="px-2.5 pb-4 space-y-2 border-t border-border/40 pt-3">
         {hasData && (
-          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/15">
-            <Zap className="w-3 h-3 text-amber-500 shrink-0" />
-            <span className="text-[11px] font-medium text-amber-500">50 videos analyzed</span>
+          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#FF0000]/10 border border-[#FF0000]/15">
+            <Zap className="w-3 h-3 text-[#FF0000] shrink-0" />
+            <span className="text-[11px] font-medium text-[#FF0000]">50 videos analyzed</span>
           </div>
         )}
 
@@ -107,9 +107,12 @@ export function Sidebar({ hasData, recentSearches = [], onSelectSearch }: Sideba
           </div>
         </div>
 
-        <button className="w-full flex items-center gap-2 px-2.5 py-2 text-muted-foreground text-[13px] hover:text-foreground hover:bg-muted/50 rounded-lg transition-all">
-          <Settings className="w-3.5 h-3.5 shrink-0" />
-          Settings
+        {/* Settings — icon only */}
+        <button
+          title="Settings"
+          className="w-full flex items-center justify-center py-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg transition-all"
+        >
+          <Settings2 className="w-4 h-4" />
         </button>
       </div>
     </aside>
