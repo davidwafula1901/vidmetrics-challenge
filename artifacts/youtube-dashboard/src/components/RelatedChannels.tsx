@@ -35,7 +35,7 @@ function useRelatedChannels(query: string, excludeId: string) {
 }
 
 function getMarketBadge(subs: number) {
-  if (subs >= 1_000_000) return { label: "Mega", color: "text-[#FF0000] bg-[#FF0000]/10 border-[#FF0000]/20" };
+  if (subs >= 1_000_000) return { label: "Mega", color: "text-[#f97316] bg-[#f97316]/10 border-[#f97316]/20" };
   if (subs >= 100_000) return { label: "Established", color: "text-amber-500 bg-amber-500/10 border-amber-500/20" };
   if (subs >= 10_000) return { label: "Rising", color: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20" };
   return { label: "Micro", color: "text-muted-foreground bg-muted border-border/50" };
@@ -50,13 +50,13 @@ export function RelatedChannels({ query, excludeId, onAnalyze }: RelatedChannels
     <div>
       {/* Header */}
       <div className="flex items-center gap-2.5 mb-4">
-        <div className="p-1.5 bg-[#FF0000]/10 rounded-lg border border-[#FF0000]/20">
-          <TrendingUp className="w-4 h-4 text-[#FF0000]" />
+        <div className="p-1.5 bg-[#f97316]/10 rounded-lg border border-[#f97316]/20">
+          <TrendingUp className="w-4 h-4 text-[#f97316]" />
         </div>
         <div>
           <h3 className="text-base font-medium text-foreground flex items-center gap-2">
             You Might Also Analyze
-            <span className="text-[10px] text-[#FF0000] font-medium bg-[#FF0000]/10 px-2 py-0.5 rounded-full border border-[#FF0000]/20 uppercase tracking-wider">
+            <span className="text-[10px] text-[#f97316] font-medium bg-[#f97316]/10 px-2 py-0.5 rounded-full border border-[#f97316]/20 uppercase tracking-wider">
               Similar Channels
             </span>
           </h3>
@@ -81,7 +81,7 @@ export function RelatedChannels({ query, excludeId, onAnalyze }: RelatedChannels
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.06 }}
-                className="group relative flex flex-col p-4 rounded-xl border border-border/40 bg-card/60 hover:border-[#FF0000]/30 hover:bg-card/80 hover:-translate-y-0.5 transition-all duration-200"
+                className="group relative flex flex-col p-4 rounded-xl border border-border/40 bg-card/60 hover:border-[#f97316]/30 hover:bg-card/80 hover:-translate-y-0.5 transition-all duration-200"
               >
                 {/* Channel info */}
                 <div className="flex items-center gap-2.5 mb-3">
@@ -114,7 +114,7 @@ export function RelatedChannels({ query, excludeId, onAnalyze }: RelatedChannels
                 <div className="flex gap-1.5 mt-auto">
                   <button
                     onClick={() => onAnalyze(ch.customUrl || ch.channelId)}
-                    className="flex-1 text-[11px] font-medium py-1.5 rounded-lg bg-[#FF0000]/10 text-[#FF0000] border border-[#FF0000]/20 hover:bg-[#FF0000] hover:text-white transition-all duration-150"
+                    className="flex-1 text-[11px] font-medium py-1.5 rounded-lg bg-[#f97316]/10 text-[#f97316] border border-[#f97316]/20 hover:bg-[#f97316] hover:text-white transition-all duration-150"
                   >
                     Analyze
                   </button>

@@ -43,8 +43,8 @@ function InsightBadge({
 }) {
   return (
     <div className="flex items-start gap-3 p-4 rounded-xl border border-border/40 bg-card/50 hover:bg-card/80 transition-colors">
-      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${accent ? "bg-[#FF0000]/10" : "bg-amber-500/10"}`}>
-        <Icon className={`w-4 h-4 ${accent ? "text-[#FF0000]" : "text-amber-500"}`} />
+      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${accent ? "bg-[#f97316]/10" : "bg-amber-500/10"}`}>
+        <Icon className={`w-4 h-4 ${accent ? "text-[#f97316]" : "text-amber-500"}`} />
       </div>
       <div className="min-w-0">
         <p className="text-[11px] text-muted-foreground font-medium mb-0.5">{label}</p>
@@ -74,8 +74,8 @@ function Footer() {
     <footer className="mt-16 py-6 border-t border-border/40 text-center">
       <p className="text-[13px] text-muted-foreground flex items-center justify-center gap-1.5">
         Made with{" "}
-        <span className="text-[#FF0000]">
-          <Heart className="w-3.5 h-3.5 inline fill-[#FF0000]" />
+        <span className="text-[#f97316]">
+          <Heart className="w-3.5 h-3.5 inline fill-[#f97316]" />
         </span>{" "}
         by{" "}
         <span className="font-medium text-foreground">David Wafula</span>
@@ -136,7 +136,7 @@ export default function Dashboard() {
                   exit={{ opacity: 0 }}
                   className="flex flex-col items-center justify-center text-center min-h-[72vh] py-16 px-4"
                 >
-                  <div className="w-14 h-14 rounded-2xl bg-[#FF0000] flex items-center justify-center mb-6 shadow-xl shadow-red-500/25">
+                  <div className="w-14 h-14 rounded-2xl bg-[#f97316] flex items-center justify-center mb-6 shadow-xl shadow-orange-500/25">
                     <BarChart2 className="w-7 h-7 text-white" />
                   </div>
 
@@ -157,7 +157,7 @@ export default function Dashboard() {
                         transition={{ delay: 0.1 + i * 0.08 }}
                         className="p-4 rounded-xl border border-border/40 bg-card/50 flex flex-col gap-2"
                       >
-                        <span className="text-[#FF0000] text-xs font-medium tabular-nums">{s.n}</span>
+                        <span className="text-[#f97316] text-xs font-medium tabular-nums">{s.n}</span>
                         <p className="text-foreground text-[13px] font-medium leading-tight">{s.title}</p>
                         <p className="text-muted-foreground text-[12px] leading-relaxed">{s.desc}</p>
                       </motion.div>
@@ -173,7 +173,7 @@ export default function Dashboard() {
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ delay: 0.3 + i * 0.07 }}
                         onClick={() => setChannelUrl(s)}
-                        className="px-3.5 py-1.5 rounded-full border border-border/50 bg-muted/40 text-[13px] font-medium text-foreground hover:bg-[#FF0000] hover:text-white hover:border-[#FF0000] transition-all duration-150"
+                        className="px-3.5 py-1.5 rounded-full border border-border/50 bg-muted/40 text-[13px] font-medium text-foreground hover:bg-[#f97316] hover:text-white hover:border-[#f97316] transition-all duration-150"
                       >
                         {s}
                       </motion.button>
@@ -230,11 +230,11 @@ export default function Dashboard() {
                   {/* Channel header */}
                   <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-5 rounded-xl border border-border/40 bg-card/50 relative overflow-hidden">
                     {/* YouTube Red accent stripe */}
-                    <div className="absolute top-0 left-0 right-0 h-0.5 bg-[#FF0000]/60" />
+                    <div className="absolute top-0 left-0 right-0 h-0.5 bg-[#f97316]/60" />
                     <img
                       src={data.channel.thumbnailUrl}
                       alt={data.channel.title}
-                      className="w-14 h-14 rounded-full border-2 border-[#FF0000]/30 object-cover shadow-md shrink-0"
+                      className="w-14 h-14 rounded-full border-2 border-[#f97316]/30 object-cover shadow-md shrink-0"
                     />
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -263,7 +263,7 @@ export default function Dashboard() {
                           href={`https://youtube.com/channel/${data.channel.channelId}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-center gap-1 text-[11px] font-medium text-[#FF0000] hover:underline ml-auto"
+                          className="flex items-center gap-1 text-[11px] font-medium text-[#f97316] hover:underline ml-auto"
                         >
                           <Youtube className="w-3.5 h-3.5" /> View on YouTube
                         </a>
@@ -288,7 +288,7 @@ export default function Dashboard() {
                       title="Market Position"
                       value={data.marketPosition}
                       icon={Target}
-                      className="border-[#FF0000]/15 bg-[#FF0000]/5"
+                      className="border-[#f97316]/15 bg-[#f97316]/5"
                     />
                   </div>
 
